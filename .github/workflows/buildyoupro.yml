@@ -184,47 +184,14 @@ jobs:
         with:
           exclude_inputs: bundle_id,display_name,demc,isponsorblock,opensafari,youpip,ryd,ytabconfig,youquality,youslider,ytsilentvote,ytweaks,youchoose,gonerino,yougetcaption,youspeed,youmute,youloop
 
-      - name: Test IPA URL and Download Speed
-        run: |
-          echo "Checking URL headers..."
-          curl -IL "${{ inputs.ipa_url }}" || true
-
-          echo ""
-          echo "Testing download speed..."
-          curl -L \
-            --output /dev/null \
-            --write-out "\nSpeed: %{speed_download} bytes/sec\nSize: %{size_download} bytes\nTime: %{time_total}s\n" \
-            "${{ inputs.ipa_url }}"
-
       - name: Download and Validate IPA
         run: |
-          echo "Downloading IPA..."
-
-          curl \
-            -L \
-            --fail \
-            --connect-timeout 30 \
-            --max-time 900 \
-            --progress-bar \
-            -o youtube.ipa \
-            "${{ inputs.ipa_url }}"
-
-          echo ""
-          echo "Download complete:"
-          ls -lh youtube.ipa
-
-          echo ""
-          echo "Checking IPA type..."
-
+          wget "${{ inputs.ipa_url }}" --quiet --no-verbose -O youtube.ipa
           file_type=$(file --mime-type -b youtube.ipa)
-          echo "Detected type: $file_type"
-
           if [[ "$file_type" != "application/x-ios-app" && "$file_type" != "application/zip" ]]; then
             echo "::error::Validation failed: The downloaded file is not a valid IPA. Detected type: $file_type."
             exit 1
           fi
-
-          echo "IPA validation passed."
 
       - name: Get YouTube Version
         run: |
